@@ -121,7 +121,7 @@ This mod bypasses the warning about using experimental features when joining a w
 
 # Custom Items
 
-This mod lets you add custom items to the creative inventory. Custom items can be created through json files in the folder "items" under your namespace. This feature can be disabled in the mod's settings.
+This mod lets you add custom items to the creative inventory. Custom items can be created through JSON files in the folder "items" under your namespace. This feature can be disabled in the mod's settings.
 
 **Custom Item Example:**
 
@@ -134,11 +134,12 @@ This mod lets you add custom items to the creative inventory. Custom items can b
   },
   "creative_categories": [
     "food_and_drinks"
-  ]
+  ],
+  "weight": 1
 }
 ```
 
-This item would add an apple that looks like a stick to the food and drinks creative tab.
+This item would add an apple that looks like a stick to the food and drinks creative tab. Weight determines the order that the items are added. A lower weight means added earlier. The components and weight field are optional.
 
 # Click Event Permission Level Bypass
 

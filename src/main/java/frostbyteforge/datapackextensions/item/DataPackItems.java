@@ -1,6 +1,8 @@
 package frostbyteforge.datapackextensions.item;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import frostbyteforge.datapackextensions.config.ModConfig;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -20,10 +22,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.system.ffm.mapping.Mapping;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class DataPackItems extends SimpleJsonResourceReloadListener<DataPackItems.DataPackItem> {
     public static List<DataPackItem> dataPackItems = new ArrayList<>();
@@ -44,12 +46,16 @@ public class DataPackItems extends SimpleJsonResourceReloadListener<DataPackItem
     public record DataPackItem(
             String base,
             DataComponentPatch components,
-            List<String> creative_categories
+            List<String> creative_categories,
+            Optional<Integer> weight,
+            Optional<Either<String, Either<Integer, String>>> subcategory
     ) {
         public static final Codec<DataPackItem> CODEC = RecordCodecBuilder.create(itemInstance -> itemInstance.group(
                 Codec.STRING.fieldOf("base").forGetter(DataPackItem::base),
                 DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(DataPackItem::components),
-                Codec.STRING.listOf().fieldOf("creative_categories").forGetter(DataPackItem::creative_categories)
+                Codec.STRING.listOf().fieldOf("creative_categories").forGetter(DataPackItem::creative_categories),
+                Codec.INT.optionalFieldOf("weight").forGetter(DataPackItem::weight),
+                Codec.either(Codec.STRING, Codec.either(Codec.INT, Codec.STRING)).optionalFieldOf("subcategory").forGetter(DataPackItem::subcategory)
         ).apply(itemInstance, DataPackItem::new));
     }
 }

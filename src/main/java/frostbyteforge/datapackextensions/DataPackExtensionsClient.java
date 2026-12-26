@@ -23,8 +23,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.nio.file.Files;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
 public class DataPackExtensionsClient implements ClientModInitializer {
     private static final KeyMapping.Category KEYMAPPING_CATEGORY = KeyMapping.Category.register(DataPackExtensions.id("data-pack-extensions"));
@@ -83,7 +85,9 @@ public class DataPackExtensionsClient implements ClientModInitializer {
     private static void registerDataPackItems() {
         BuiltInRegistries.CREATIVE_MODE_TAB.registryKeySet().forEach(creativeModeTab -> {
             CreativeModeTabEvents.modifyOutputEvent(creativeModeTab).register(output -> {
-                DataPackItems.dataPackItems.forEach(item -> {
+                DataPackItems.dataPackItems.stream().sorted(
+                        Comparator.comparingInt(item -> item.weight().orElse(DataPackItems.dataPackItems.size()))
+                ).forEach(item -> {
                     Item baseItem = BuiltInRegistries.ITEM.getValue(Identifier.parse(item.base()));
                     if (baseItem != Items.AIR && item.creative_categories().contains(creativeModeTab.identifier().getPath())) {
                         ItemStack stack = new ItemStack(baseItem);
